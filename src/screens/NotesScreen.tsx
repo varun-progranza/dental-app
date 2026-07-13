@@ -6,8 +6,11 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Modal,
+  FlatList,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MaterialIcons } from "@expo/vector-icons";
 import { AppTheme, Spacing, BorderRadius } from "../theme";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
@@ -22,6 +25,14 @@ import {
 
 export function NotesScreen() {
   const [selectedPatient, setSelectedPatient] = useState<string>("");
+  const [patients, setPatients] = useState(MOCK_PATIENTS);
+  const [isPatientModalVisible, setIsPatientModalVisible] = useState(false);
+  const [isAddingNewPatient, setIsAddingNewPatient] = useState(false);
+  const [newPatientName, setNewPatientName] = useState("");
+  const [newPatientAge, setNewPatientAge] = useState("");
+  const [newPatientGender, setNewPatientGender] = useState<
+    "Male" | "Female" | "Other"
+  >("Male");
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>("");
   const [hipaaConsent, setHipaaConsent] = useState<boolean>(false);
@@ -50,7 +61,10 @@ export function NotesScreen() {
           <View style={styles.fieldContainer}>
             <Text style={styles.label}>Patient</Text>
             <View style={styles.dropdownContainer}>
-              <TouchableOpacity style={styles.dropdown}>
+              <TouchableOpacity
+                style={styles.dropdown}
+                onPress={() => setIsPatientModalVisible(true)}
+              >
                 <Text style={styles.dropdownText}>
                   {selectedPatient || "Select Patient"}
                 </Text>
@@ -59,22 +73,23 @@ export function NotesScreen() {
           </View>
 
           {/* HIPAA Consent */}
-          <View style={styles.switchContainer}>
-            <Text style={styles.switchLabel}>HIPAA Consent</Text>
-            <Switch
-              value={hipaaConsent}
-              onValueChange={setHipaaConsent}
-              trackColor={{
-                false: AppTheme.colors.muted,
-                true: AppTheme.colors.primaryScale[300],
-              }}
-              thumbColor={
-                hipaaConsent
-                  ? AppTheme.colors.primaryScale[600]
-                  : AppTheme.colors.surface
-              }
+          <TouchableOpacity
+            style={styles.hipaaContainer}
+            onPress={() => setHipaaConsent(!hipaaConsent)}
+            activeOpacity={0.8}
+          >
+            <MaterialIcons
+              name={hipaaConsent ? "check-box" : "check-box-outline-blank"}
+              size={22}
+              color={AppTheme.colors.warning[600]}
+              style={styles.hipaaCheckbox}
             />
-          </View>
+            <Text style={styles.hipaaText}>
+              <Text style={styles.hipaaLabel}>HIPAA Consent: </Text>
+              Patient has given verbal consent for AI-assisted recording and
+              transcription of this visit.
+            </Text>
+          </TouchableOpacity>
 
           {/* Note Template */}
           <View style={styles.fieldContainer}>
@@ -237,6 +252,142 @@ export function NotesScreen() {
 
         <View style={styles.bottomSpacing} />
       </ScrollView>
+
+      {/* Patient Selection Modal */}
+      <Modal
+        visible={isPatientModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setIsPatientModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {isAddingNewPatient ? "Add New Patient" : "Select Patient"}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsPatientModalVisible(false);
+                  setIsAddingNewPatient(false);
+                  setNewPatientName("");
+                  setNewPatientAge("");
+                  setNewPatientGender("Male");
+                }}
+              >
+                <Text style={styles.closeButton}>Close</Text>
+              </TouchableOpacity>
+            </View>
+
+            {isAddingNewPatient ? (
+              <View style={styles.addPatientForm}>
+                <TextInput
+                  label="Patient Name"
+                  placeholder="Enter patient name"
+                  value={newPatientName}
+                  onChangeText={setNewPatientName}
+                />
+
+                <View style={styles.formRow}>
+                  <View style={styles.formCol}>
+                    <TextInput
+                      label="Age"
+                      placeholder="e.g. 35"
+                      value={newPatientAge}
+                      onChangeText={setNewPatientAge}
+                      keyboardType="number-pad"
+                    />
+                  </View>
+                  <View style={styles.formCol}>
+                    <Text style={styles.label}>Gender</Text>
+                    <View style={styles.genderContainer}>
+                      {["Male", "Female"].map((gender) => (
+                        <TouchableOpacity
+                          key={gender}
+                          style={[
+                            styles.genderOption,
+                            newPatientGender === gender &&
+                              styles.genderOptionSelected,
+                          ]}
+                          onPress={() => setNewPatientGender(gender as any)}
+                        >
+                          <Text
+                            style={[
+                              styles.genderOptionText,
+                              newPatientGender === gender &&
+                                styles.genderOptionTextSelected,
+                            ]}
+                          >
+                            {gender}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                </View>
+
+                <Button
+                  title="Add Patient"
+                  onPress={() => {
+                    if (newPatientName.trim()) {
+                      const newPatient = {
+                        id: String(Date.now()),
+                        name: newPatientName,
+                        age: parseInt(newPatientAge) || 0,
+                        gender: newPatientGender,
+                      } as any;
+                      setPatients([...patients, newPatient]);
+                      setSelectedPatient(newPatientName);
+                      setIsPatientModalVisible(false);
+                      setIsAddingNewPatient(false);
+                      setNewPatientName("");
+                      setNewPatientAge("");
+                      setNewPatientGender("Male");
+                    }
+                  }}
+                  variant="primary"
+                  style={{ marginTop: Spacing.md }}
+                />
+                <Button
+                  title="Back to List"
+                  onPress={() => setIsAddingNewPatient(false)}
+                  variant="outline"
+                  style={{ marginTop: Spacing.sm }}
+                />
+              </View>
+            ) : (
+              <FlatList
+                data={patients}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={styles.patientListItem}
+                    onPress={() => {
+                      setSelectedPatient(item.name);
+                      setIsPatientModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.patientName}>{item.name}</Text>
+                    <Text style={styles.patientDetails}>
+                      {item.age} yrs • {item.gender}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                ListFooterComponent={
+                  <TouchableOpacity
+                    style={styles.addPatientButton}
+                    onPress={() => setIsAddingNewPatient(true)}
+                  >
+                    <Text style={styles.addPatientButtonText}>
+                      + Add New Patient
+                    </Text>
+                  </TouchableOpacity>
+                }
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -306,17 +457,28 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: AppTheme.colors.text,
   },
-  switchContainer: {
+  hipaaContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-start",
     marginBottom: Spacing.md,
-    paddingVertical: Spacing.sm,
+    backgroundColor: AppTheme.colors.warning[50],
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: AppTheme.colors.warning[100],
   },
-  switchLabel: {
+  hipaaCheckbox: {
+    marginRight: Spacing.sm,
+    marginTop: -2,
+  },
+  hipaaText: {
+    flex: 1,
     fontSize: 14,
-    fontWeight: "600",
-    color: AppTheme.colors.text,
+    color: AppTheme.colors.warning[600],
+    lineHeight: 20,
+  },
+  hipaaLabel: {
+    fontWeight: "bold",
   },
   guideContainer: {
     backgroundColor: AppTheme.colors.primaryScale[800],
@@ -420,5 +582,99 @@ const styles = StyleSheet.create({
   },
   bottomSpacing: {
     height: Spacing.xl,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
+  },
+  modalContent: {
+    backgroundColor: AppTheme.colors.surface,
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.md,
+    maxHeight: "80%",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+    paddingBottom: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: AppTheme.colors.border,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: AppTheme.colors.text,
+  },
+  closeButton: {
+    fontSize: 16,
+    color: AppTheme.colors.primary,
+  },
+  patientListItem: {
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: AppTheme.colors.border,
+  },
+  patientName: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: AppTheme.colors.text,
+  },
+  patientDetails: {
+    fontSize: 14,
+    color: AppTheme.colors.textSecondary,
+    marginTop: Spacing.xs,
+  },
+  addPatientButton: {
+    paddingVertical: Spacing.md,
+    alignItems: "center",
+    marginTop: Spacing.sm,
+  },
+  addPatientButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: AppTheme.colors.primary,
+  },
+  addPatientForm: {
+    paddingVertical: Spacing.md,
+    gap: Spacing.sm,
+  },
+  formRow: {
+    flexDirection: "row",
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  formCol: {
+    flex: 1,
+  },
+  genderContainer: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+  },
+  genderOption: {
+    flex: 1,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: AppTheme.colors.border,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    backgroundColor: AppTheme.colors.surface,
+  },
+  genderOptionSelected: {
+    borderColor: AppTheme.colors.primary,
+    backgroundColor: AppTheme.colors.primaryScale[100],
+  },
+  genderOptionText: {
+    fontSize: 14,
+    color: AppTheme.colors.textSecondary,
+    fontWeight: "500",
+  },
+  genderOptionTextSelected: {
+    color: AppTheme.colors.primaryScale[800],
+    fontWeight: "700",
   },
 });

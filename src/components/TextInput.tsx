@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   TextInput as RNTextInput,
   View,
@@ -6,8 +6,9 @@ import {
   StyleSheet,
   ViewStyle,
   TextStyle,
-} from 'react-native';
-import { AppTheme, Spacing, BorderRadius } from '../theme';
+  KeyboardTypeOptions,
+} from "react-native";
+import { AppTheme, Spacing, BorderRadius } from "../theme";
 
 interface TextInputProps {
   label?: string;
@@ -18,6 +19,7 @@ interface TextInputProps {
   numberOfLines?: number;
   style?: ViewStyle;
   error?: string;
+  keyboardType?: KeyboardTypeOptions;
 }
 
 export function TextInput({
@@ -29,12 +31,11 @@ export function TextInput({
   numberOfLines = 1,
   style,
   error,
+  keyboardType,
 }: TextInputProps) {
   return (
     <View style={style}>
-      {label && (
-        <Text style={styles.label}>{label}</Text>
-      )}
+      {label && <Text style={styles.label}>{label}</Text>}
       <RNTextInput
         style={[
           styles.input,
@@ -47,6 +48,7 @@ export function TextInput({
         onChangeText={onChangeText}
         multiline={multiline}
         numberOfLines={numberOfLines}
+        keyboardType={keyboardType}
       />
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
@@ -56,7 +58,7 @@ export function TextInput({
 const styles = StyleSheet.create({
   label: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
     color: AppTheme.colors.text,
     marginBottom: Spacing.sm,
   },
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
   },
   multiline: {
     minHeight: 120,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
   },
   inputError: {
     borderColor: AppTheme.colors.error[500],
