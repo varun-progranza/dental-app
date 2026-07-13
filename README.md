@@ -50,21 +50,25 @@ DentalApp/
 ### Installation
 
 1. Install dependencies:
+
 ```bash
 npm install
 ```
 
 2. Start the development server:
+
 ```bash
 npm start
 ```
 
 3. Run on iOS:
+
 ```bash
 npm run ios
 ```
 
 4. Run on Android:
+
 ```bash
 npm run android
 ```
@@ -83,7 +87,8 @@ The app uses a production-standard folder structure to ensure scalability and ma
 ## UI Design
 
 The app features a modern, clean interface with:
-- Purple-themed color scheme
+
+- Teal-themed color scheme
 - Card-based layouts
 - Smooth navigation
 - Responsive design for mobile devices
