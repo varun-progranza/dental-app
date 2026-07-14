@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
-import { AppTheme, Spacing, BorderRadius, Shadows } from '../theme';
+import { useAppTheme, Spacing, BorderRadius, Shadows } from '../theme';
 
 interface CardProps {
   children: React.ReactNode;
@@ -9,9 +9,11 @@ interface CardProps {
 }
 
 export function Card({ children, style, variant = 'default' }: CardProps) {
+  const { colors } = useAppTheme();
+
   const getCardStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
-      backgroundColor: AppTheme.colors.card,
+      backgroundColor: colors.card,
       borderRadius: BorderRadius.lg,
       padding: Spacing.lg,
     };
@@ -25,7 +27,7 @@ export function Card({ children, style, variant = 'default' }: CardProps) {
       return {
         ...baseStyle,
         borderWidth: 1,
-        borderColor: AppTheme.colors.border,
+        borderColor: colors.border,
       };
     }
 

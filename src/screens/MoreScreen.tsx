@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AppTheme, Spacing, BorderRadius } from '../theme';
+import { useStyles, useAppTheme, Spacing, BorderRadius, ThemeColors } from '../theme';
 import { Card } from '../components/Card';
 import { TabBarIcon } from '../components/TabBarIcon';
 import { RootStackParamList } from '../navigation/AppNavigator';
@@ -12,6 +12,8 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export function MoreScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const { isDark, toggleTheme, colors } = useAppTheme();
+  const styles = useStyles(stylesFactory);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -21,6 +23,16 @@ export function MoreScreen() {
       >
         <Text style={styles.title}>More Options</Text>
         
+        <View style={styles.themeToggleContainer}>
+          <Text style={styles.themeToggleText}>Dark Mode</Text>
+          <Switch 
+            value={isDark}
+            onValueChange={toggleTheme}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={colors.white}
+          />
+        </View>
+
         <TouchableOpacity 
           style={styles.cardWrapper} 
           onPress={() => navigation.navigate('Analytics')}
@@ -28,13 +40,13 @@ export function MoreScreen() {
         >
           <Card style={styles.card} variant="elevated">
             <View style={styles.iconContainer}>
-              <TabBarIcon name="bar-chart" color={AppTheme.colors.primary} size={24} />
+              <TabBarIcon name="bar-chart" color={colors.primary} size={24} />
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.cardTitle}>Analytics</Text>
               <Text style={styles.cardSubtitle}>Practice insights and statistics</Text>
             </View>
-            <TabBarIcon name="chevron-forward" color={AppTheme.colors.textSecondary} size={20} />
+            <TabBarIcon name="chevron-forward" color={colors.textSecondary} size={20} />
           </Card>
         </TouchableOpacity>
 
@@ -45,13 +57,13 @@ export function MoreScreen() {
         >
           <Card style={styles.card} variant="elevated">
             <View style={styles.iconContainer}>
-              <TabBarIcon name="medkit" color={AppTheme.colors.primary} size={24} />
+              <TabBarIcon name="medkit" color={colors.primary} size={24} />
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.cardTitle}>Rx Help</Text>
               <Text style={styles.cardSubtitle}>Prescription assistance and records</Text>
             </View>
-            <TabBarIcon name="chevron-forward" color={AppTheme.colors.textSecondary} size={20} />
+            <TabBarIcon name="chevron-forward" color={colors.textSecondary} size={20} />
           </Card>
         </TouchableOpacity>
       </ScrollView>
@@ -59,10 +71,10 @@ export function MoreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesFactory = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppTheme.colors.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingHorizontal: Spacing.md,
@@ -74,8 +86,20 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: AppTheme.colors.text,
+    color: colors.text,
     marginBottom: Spacing.xl,
+  },
+  themeToggleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.xl,
+    paddingHorizontal: Spacing.sm,
+  },
+  themeToggleText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
   },
   cardWrapper: {
     marginBottom: Spacing.md,
@@ -84,13 +108,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: Spacing.md,
-    backgroundColor: AppTheme.colors.surface,
+    backgroundColor: colors.surface,
   },
   iconContainer: {
     width: 48,
     height: 48,
     borderRadius: BorderRadius.md,
-    backgroundColor: AppTheme.colors.primaryScale[900],
+    backgroundColor: isDark ? colors.primaryScale[900] : colors.primaryScale[100],
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Spacing.md,
@@ -101,11 +125,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: AppTheme.colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   cardSubtitle: {
     fontSize: 14,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
   },
 });

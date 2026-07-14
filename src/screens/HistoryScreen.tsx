@@ -1,9 +1,10 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppTheme, BorderRadius, Spacing } from "../theme";
+import { useStyles, BorderRadius, Spacing, ThemeColors } from "../theme";
 
 export function HistoryScreen() {
+  const styles = useStyles(stylesFactory);
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView
@@ -16,7 +17,7 @@ export function HistoryScreen() {
         </View>
         <View style={styles.content}>
           <Text style={styles.placeholder}>
-            Dashboard content coming soon...
+            History content coming soon...
           </Text>
         </View>
       </ScrollView>
@@ -24,18 +25,18 @@ export function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesFactory = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppTheme.colors.background,
+    backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: AppTheme.colors.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.lg,
     borderBottomWidth: 1,
     borderRadius: BorderRadius.md,
-    borderBottomColor: AppTheme.colors.border,
+    borderBottomColor: colors.border,
   },
   scrollContent: {
     paddingHorizontal: Spacing.md,
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   scrollView: {
@@ -52,14 +53,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: AppTheme.colors.text,
+    color: colors.text,
   },
   content: {
     marginTop: Spacing.md,
   },
   placeholder: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

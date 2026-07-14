@@ -11,7 +11,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
-import { AppTheme, Spacing, BorderRadius } from "../theme";
+import {
+  useStyles,
+  useAppTheme,
+  Spacing,
+  BorderRadius,
+  ThemeColors,
+} from "../theme";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
 import { TextInput } from "../components/TextInput";
@@ -24,6 +30,8 @@ import {
 } from "../constants/mockData";
 
 export function NotesScreen() {
+  const { colors, isDark } = useAppTheme();
+  const styles = useStyles(stylesFactory);
   const [selectedPatient, setSelectedPatient] = useState<string>("");
   const [patients, setPatients] = useState(MOCK_PATIENTS);
   const [isPatientModalVisible, setIsPatientModalVisible] = useState(false);
@@ -81,7 +89,7 @@ export function NotesScreen() {
             <MaterialIcons
               name={hipaaConsent ? "check-box" : "check-box-outline-blank"}
               size={22}
-              color={AppTheme.colors.warning[600]}
+              color={colors.warning[600]}
               style={styles.hipaaCheckbox}
             />
             <Text style={styles.hipaaText}>
@@ -164,7 +172,7 @@ export function NotesScreen() {
               <View
                 style={[
                   styles.soapBadge,
-                  { backgroundColor: AppTheme.colors.primaryScale[100] },
+                  { backgroundColor: colors.primaryScale[100] },
                 ]}
               >
                 <Text style={styles.soapBadgeText}>S</Text>
@@ -184,7 +192,7 @@ export function NotesScreen() {
               <View
                 style={[
                   styles.soapBadge,
-                  { backgroundColor: AppTheme.colors.success[100] },
+                  { backgroundColor: colors.success[100] },
                 ]}
               >
                 <Text style={styles.soapBadgeText}>O</Text>
@@ -204,7 +212,7 @@ export function NotesScreen() {
               <View
                 style={[
                   styles.soapBadge,
-                  { backgroundColor: AppTheme.colors.warning[100] },
+                  { backgroundColor: colors.warning[100] },
                 ]}
               >
                 <Text style={styles.soapBadgeText}>A</Text>
@@ -392,289 +400,290 @@ export function NotesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: AppTheme.colors.background,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.lg,
-  },
-  header: {
-    backgroundColor: AppTheme.colors.primary,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.lg,
-    borderBottomWidth: 1,
-    borderRadius: BorderRadius.md,
-    borderBottomColor: AppTheme.colors.border,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: AppTheme.colors.text,
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    color: AppTheme.colors.textSecondary,
-    marginTop: Spacing.xs,
-  },
-  card: {
-    marginTop: Spacing.md,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: AppTheme.colors.text,
-    marginBottom: Spacing.md,
-  },
-  fieldContainer: {
-    marginBottom: Spacing.md,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: AppTheme.colors.text,
-    marginBottom: Spacing.sm,
-  },
-  dropdownContainer: {
-    marginBottom: Spacing.sm,
-  },
-  dropdown: {
-    backgroundColor: AppTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: AppTheme.colors.border,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
-    minHeight: 48,
-    justifyContent: "center",
-  },
-  dropdownText: {
-    fontSize: 16,
-    color: AppTheme.colors.text,
-  },
-  hipaaContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: Spacing.md,
-    backgroundColor: AppTheme.colors.warning[50],
-    padding: Spacing.md,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: AppTheme.colors.warning[100],
-  },
-  hipaaCheckbox: {
-    marginRight: Spacing.sm,
-    marginTop: -2,
-  },
-  hipaaText: {
-    flex: 1,
-    fontSize: 14,
-    color: AppTheme.colors.warning[600],
-    lineHeight: 20,
-  },
-  hipaaLabel: {
-    fontWeight: "bold",
-  },
-  guideContainer: {
-    backgroundColor: AppTheme.colors.primaryScale[800],
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-  },
-  guideTitle: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: AppTheme.colors.text,
-    marginBottom: Spacing.sm,
-  },
-  guideItem: {
-    flexDirection: "row",
-    marginBottom: Spacing.xs,
-  },
-  guideBullet: {
-    fontSize: 16,
-    color: AppTheme.colors.primary,
-    marginRight: Spacing.sm,
-  },
-  guideItemText: {
-    fontSize: 14,
-    color: AppTheme.colors.textSecondary,
-    flex: 1,
-  },
-  textInput: {
-    marginBottom: Spacing.md,
-  },
-  buttonContainer: {
-    gap: Spacing.sm,
-  },
-  button: {
-    width: "100%",
-  },
-  soapSection: {
-    marginBottom: Spacing.lg,
-  },
-  soapHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: Spacing.sm,
-  },
-  soapBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: Spacing.sm,
-  },
-  soapBadgeText: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: AppTheme.colors.primaryScale[700],
-  },
-  soapTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: AppTheme.colors.text,
-  },
-  soapContent: {
-    fontSize: 14,
-    color: AppTheme.colors.textSecondary,
-    lineHeight: 20,
-    paddingLeft: Spacing.xl,
-  },
-  advisorItem: {
-    marginBottom: Spacing.md,
-    paddingBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: AppTheme.colors.border,
-  },
-  advisorLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: AppTheme.colors.text,
-    marginBottom: Spacing.xs,
-  },
-  advisorValue: {
-    fontSize: 14,
-    color: AppTheme.colors.textSecondary,
-  },
-  advisorStatusContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: AppTheme.colors.success[500],
-    marginRight: Spacing.sm,
-  },
-  completeButtonContainer: {
-    margin: Spacing.md,
-  },
-  completeButton: {
-    width: "100%",
-  },
-  bottomSpacing: {
-    height: Spacing.xl,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: AppTheme.colors.surface,
-    borderTopLeftRadius: BorderRadius.xl,
-    borderTopRightRadius: BorderRadius.xl,
-    padding: Spacing.md,
-    maxHeight: "80%",
-  },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.md,
-    paddingBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: AppTheme.colors.border,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: AppTheme.colors.text,
-  },
-  closeButton: {
-    fontSize: 16,
-    color: AppTheme.colors.primary,
-  },
-  patientListItem: {
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: AppTheme.colors.border,
-  },
-  patientName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: AppTheme.colors.text,
-  },
-  patientDetails: {
-    fontSize: 14,
-    color: AppTheme.colors.textSecondary,
-    marginTop: Spacing.xs,
-  },
-  addPatientButton: {
-    paddingVertical: Spacing.md,
-    alignItems: "center",
-    marginTop: Spacing.sm,
-  },
-  addPatientButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: AppTheme.colors.primary,
-  },
-  addPatientForm: {
-    paddingVertical: Spacing.md,
-    gap: Spacing.sm,
-  },
-  formRow: {
-    flexDirection: "row",
-    gap: Spacing.md,
-    marginBottom: Spacing.md,
-  },
-  formCol: {
-    flex: 1,
-  },
-  genderContainer: {
-    flexDirection: "row",
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
-  genderOption: {
-    flex: 1,
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderColor: AppTheme.colors.border,
-    borderRadius: BorderRadius.md,
-    alignItems: "center",
-    backgroundColor: AppTheme.colors.surface,
-  },
-  genderOptionSelected: {
-    borderColor: AppTheme.colors.primary,
-    backgroundColor: AppTheme.colors.primaryScale[100],
-  },
-  genderOptionText: {
-    fontSize: 14,
-    color: AppTheme.colors.textSecondary,
-    fontWeight: "500",
-  },
-  genderOptionTextSelected: {
-    color: AppTheme.colors.primaryScale[800],
-    fontWeight: "700",
-  },
-});
+const stylesFactory = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.lg,
+    },
+    header: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.lg,
+      borderBottomWidth: 1,
+      borderRadius: BorderRadius.md,
+      borderBottomColor: colors.border,
+    },
+    headerTitle: {
+      fontSize: 24,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    headerSubtitle: {
+      fontSize: 16,
+      color: colors.textSecondary,
+      marginTop: Spacing.xs,
+    },
+    card: {
+      marginTop: Spacing.md,
+    },
+    sectionTitle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: Spacing.md,
+    },
+    fieldContainer: {
+      marginBottom: Spacing.md,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: Spacing.sm,
+    },
+    dropdownContainer: {
+      marginBottom: Spacing.sm,
+    },
+    dropdown: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: BorderRadius.md,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.md,
+      minHeight: 48,
+      justifyContent: "center",
+    },
+    dropdownText: {
+      fontSize: 16,
+      color: colors.text,
+    },
+    hipaaContainer: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      marginBottom: Spacing.md,
+      backgroundColor: colors.warning[50],
+      padding: Spacing.md,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: colors.warning[100],
+    },
+    hipaaCheckbox: {
+      marginRight: Spacing.sm,
+      marginTop: -2,
+    },
+    hipaaText: {
+      flex: 1,
+      fontSize: 14,
+      color: colors.warning[600],
+      lineHeight: 20,
+    },
+    hipaaLabel: {
+      fontWeight: "bold",
+    },
+    guideContainer: {
+      backgroundColor: isDark ? colors.primaryScale[800] : colors.primaryScale[50],
+      borderRadius: BorderRadius.md,
+      padding: Spacing.md,
+      marginBottom: Spacing.md,
+    },
+    guideTitle: {
+      fontSize: 14,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: Spacing.sm,
+    },
+    guideItem: {
+      flexDirection: "row",
+      marginBottom: Spacing.xs,
+    },
+    guideBullet: {
+      fontSize: 16,
+      color: colors.primary,
+      marginRight: Spacing.sm,
+    },
+    guideItemText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      flex: 1,
+    },
+    textInput: {
+      marginBottom: Spacing.md,
+    },
+    buttonContainer: {
+      gap: Spacing.sm,
+    },
+    button: {
+      width: "100%",
+    },
+    soapSection: {
+      marginBottom: Spacing.lg,
+    },
+    soapHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: Spacing.sm,
+    },
+    soapBadge: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: Spacing.sm,
+    },
+    soapBadgeText: {
+      fontSize: 14,
+      fontWeight: "bold",
+      color: colors.primaryScale[700],
+    },
+    soapTitle: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+    },
+    soapContent: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      lineHeight: 20,
+      paddingLeft: Spacing.xl,
+    },
+    advisorItem: {
+      marginBottom: Spacing.md,
+      paddingBottom: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    advisorLabel: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: Spacing.xs,
+    },
+    advisorValue: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    advisorStatusContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    statusDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.success[500],
+      marginRight: Spacing.sm,
+    },
+    completeButtonContainer: {
+      margin: Spacing.md,
+    },
+    completeButton: {
+      width: "100%",
+    },
+    bottomSpacing: {
+      height: Spacing.xl,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.5)",
+      justifyContent: "flex-end",
+    },
+    modalContent: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: BorderRadius.xl,
+      borderTopRightRadius: BorderRadius.xl,
+      padding: Spacing.md,
+      maxHeight: "80%",
+    },
+    modalHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: Spacing.md,
+      paddingBottom: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    closeButton: {
+      fontSize: 16,
+      color: colors.primary,
+    },
+    patientListItem: {
+      paddingVertical: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    patientName: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+    },
+    patientDetails: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginTop: Spacing.xs,
+    },
+    addPatientButton: {
+      paddingVertical: Spacing.md,
+      alignItems: "center",
+      marginTop: Spacing.sm,
+    },
+    addPatientButtonText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.primary,
+    },
+    addPatientForm: {
+      paddingVertical: Spacing.md,
+      gap: Spacing.sm,
+    },
+    formRow: {
+      flexDirection: "row",
+      gap: Spacing.md,
+      marginBottom: Spacing.md,
+    },
+    formCol: {
+      flex: 1,
+    },
+    genderContainer: {
+      flexDirection: "row",
+      gap: Spacing.sm,
+      marginTop: Spacing.xs,
+    },
+    genderOption: {
+      flex: 1,
+      paddingVertical: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: BorderRadius.md,
+      alignItems: "center",
+      backgroundColor: colors.surface,
+    },
+    genderOptionSelected: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryScale[100],
+    },
+    genderOptionText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      fontWeight: "500",
+    },
+    genderOptionTextSelected: {
+      color: colors.primaryScale[800],
+      fontWeight: "700",
+    },
+  });

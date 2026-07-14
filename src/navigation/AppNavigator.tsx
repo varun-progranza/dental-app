@@ -2,7 +2,7 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { AppTheme } from "../theme";
+import { getAppTheme, useAppTheme } from "../theme";
 import { TabBarIcon } from "../components/TabBarIcon";
 import { DashboardScreen } from "../screens/DashboardScreen";
 import { NotesScreen } from "../screens/NotesScreen";
@@ -28,18 +28,19 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
+  const { colors } = useAppTheme();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: AppTheme.colors.primary,
-        tabBarInactiveTintColor: AppTheme.colors.textSecondary,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarLabelStyle: {
           fontSize: 10,
         },
         tabBarStyle: {
-          backgroundColor: AppTheme.colors.background,
-          borderTopColor: AppTheme.colors.border,
+          backgroundColor: colors.background,
+          borderTopColor: colors.border,
           height: 60,
           paddingBottom: 10,
           paddingTop: 8,
@@ -92,8 +93,10 @@ function MainTabs() {
 }
 
 export function AppNavigator() {
+  const { isDark } = useAppTheme();
+  const navigationTheme = getAppTheme(isDark);
   return (
-    <NavigationContainer theme={AppTheme}>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="MainTabs" component={MainTabs} />
         <Stack.Screen name="Analytics" component={AnalyticsScreen} />

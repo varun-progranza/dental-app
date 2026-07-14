@@ -7,7 +7,7 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
-import { AppTheme, Spacing, BorderRadius } from '../theme';
+import { useAppTheme, Spacing, BorderRadius } from '../theme';
 
 interface ButtonProps {
   title: string;
@@ -28,6 +28,8 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const { colors } = useAppTheme();
+
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
       paddingVertical: Spacing.md,
@@ -42,15 +44,15 @@ export function Button({
       return {
         ...baseStyle,
         backgroundColor: disabled
-          ? AppTheme.colors.muted
-          : AppTheme.colors.primary,
+          ? colors.muted
+          : colors.primary,
       };
     } else if (variant === 'secondary') {
       return {
         ...baseStyle,
         backgroundColor: disabled
-          ? AppTheme.colors.surface
-          : AppTheme.colors.border,
+          ? colors.surface
+          : colors.border,
       };
     } else {
       return {
@@ -58,8 +60,8 @@ export function Button({
         backgroundColor: 'transparent',
         borderWidth: 1,
         borderColor: disabled
-          ? AppTheme.colors.muted
-          : AppTheme.colors.primary,
+          ? colors.muted
+          : colors.primary,
       };
     }
   };
@@ -73,21 +75,21 @@ export function Button({
     if (variant === 'primary') {
       return {
         ...baseStyle,
-        color: AppTheme.colors.text,
+        color: colors.text,
       };
     } else if (variant === 'secondary') {
       return {
         ...baseStyle,
         color: disabled
-          ? AppTheme.colors.muted
-          : AppTheme.colors.text,
+          ? colors.muted
+          : colors.text,
       };
     } else {
       return {
         ...baseStyle,
         color: disabled
-          ? AppTheme.colors.muted
-          : AppTheme.colors.primary,
+          ? colors.muted
+          : colors.primary,
       };
     }
   };
@@ -101,7 +103,7 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? AppTheme.colors.text : AppTheme.colors.primary}
+          color={variant === 'primary' ? colors.text : colors.primary}
         />
       ) : (
         <Text style={[getTextStyle(), textStyle]}>{title}</Text>

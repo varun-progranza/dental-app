@@ -1,12 +1,8 @@
-export const Colors = {
-  background: '#0B0F14',
-  surface: '#161D27',
+import { Theme as NavigationTheme } from '@react-navigation/native';
+
+export const CommonColors = {
   primary: '#14B8A6',
   primaryHover: '#0D9488',
-  text: '#FFFFFF',
-  textSecondary: '#CBD5E1',
-  muted: '#94A3B8',
-  border: '#273244',
   white: '#FFFFFF',
   transparent: 'transparent',
   
@@ -43,19 +39,49 @@ export const Colors = {
   },
 };
 
-export const AppTheme = {
-  dark: true,
-  colors: {
-    ...Colors,
-    background: Colors.background,
-    card: Colors.surface,
-    text: Colors.text,
-    textSecondary: Colors.textSecondary,
-    border: Colors.border,
-    primary: Colors.primary,
-    primaryLight: Colors.primaryScale[900],
-    primaryHover: Colors.primaryHover,
-    muted: Colors.muted,
-    notification: Colors.error[500],
-  },
+export const DarkColors = {
+  ...CommonColors,
+  background: '#0B0F14',
+  surface: '#161D27',
+  text: '#FFFFFF',
+  textSecondary: '#CBD5E1',
+  muted: '#94A3B8',
+  border: '#273244',
+  card: '#161D27',
+  primaryLight: CommonColors.primaryScale[900],
+  notification: CommonColors.error[500],
 };
+
+export const LightColors = {
+  ...CommonColors,
+  background: '#F8FAFC',
+  surface: '#FFFFFF',
+  text: '#0F172A',
+  textSecondary: '#475569',
+  muted: '#94A3B8',
+  border: '#E2E8F0',
+  card: '#FFFFFF',
+  primaryLight: CommonColors.primaryScale[100],
+  notification: CommonColors.error[500],
+};
+
+export type ThemeColors = typeof DarkColors;
+
+export const getAppTheme = (isDark: boolean): NavigationTheme & { colors: ThemeColors } => {
+  const colors = isDark ? DarkColors : LightColors;
+  return {
+    dark: isDark,
+    colors: {
+      ...colors,
+      background: colors.background,
+      card: colors.card,
+      text: colors.text,
+      border: colors.border,
+      primary: colors.primary,
+      notification: colors.notification,
+    },
+  };
+};
+
+export const Colors = DarkColors;
+export const AppTheme = getAppTheme(true);

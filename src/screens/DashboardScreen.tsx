@@ -1,9 +1,10 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppTheme, BorderRadius, Spacing } from "../theme";
+import { useStyles, BorderRadius, Spacing, ThemeColors } from "../theme";
 
 export function DashboardScreen() {
+  const styles = useStyles(stylesFactory);
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView
@@ -24,10 +25,10 @@ export function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesFactory = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppTheme.colors.background,
+    backgroundColor: colors.background,
   },
   scrollView: {
     flex: 1,
@@ -37,21 +38,21 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.lg,
   },
   header: {
-    backgroundColor: AppTheme.colors.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.lg,
     borderBottomWidth: 1,
     borderRadius: BorderRadius.md,
-    borderBottomColor: AppTheme.colors.border,
+    borderBottomColor: colors.border,
   },
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: AppTheme.colors.text,
+    color: colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   content: {
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

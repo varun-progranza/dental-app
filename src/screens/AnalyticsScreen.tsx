@@ -2,11 +2,13 @@ import React from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
-import { AppTheme, BorderRadius, Spacing } from "../theme";
+import { useStyles, useAppTheme, BorderRadius, Spacing, ThemeColors } from "../theme";
 import { TabBarIcon } from "../components/TabBarIcon";
 
 export function AnalyticsScreen() {
   const navigation = useNavigation();
+  const { colors } = useAppTheme();
+  const styles = useStyles(stylesFactory);
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView
@@ -15,7 +17,7 @@ export function AnalyticsScreen() {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <TabBarIcon name="arrow-back" color={AppTheme.colors.text} size={24} />
+            <TabBarIcon name="arrow-back" color={colors.text} size={24} />
           </TouchableOpacity>
           <View>
             <Text style={styles.title}>Analytics</Text>
@@ -32,27 +34,27 @@ export function AnalyticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesFactory = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppTheme.colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: AppTheme.colors.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.lg,
     borderBottomWidth: 1,
     borderRadius: BorderRadius.md,
-    borderBottomColor: AppTheme.colors.border,
+    borderBottomColor: colors.border,
   },
   backButton: {
     marginRight: Spacing.md,
   },
   subtitle: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   scrollContent: {
@@ -65,14 +67,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: AppTheme.colors.text,
+    color: colors.text,
   },
   content: {
     marginTop: Spacing.md,
   },
   placeholder: {
     fontSize: 16,
-    color: AppTheme.colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

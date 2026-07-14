@@ -8,7 +8,7 @@ import {
   TextStyle,
   KeyboardTypeOptions,
 } from "react-native";
-import { AppTheme, Spacing, BorderRadius } from "../theme";
+import { useAppTheme, useStyles, Spacing, BorderRadius, ThemeColors } from "../theme";
 
 interface TextInputProps {
   label?: string;
@@ -33,6 +33,9 @@ export function TextInput({
   error,
   keyboardType,
 }: TextInputProps) {
+  const { colors } = useAppTheme();
+  const styles = useStyles(stylesFactory);
+
   return (
     <View style={style}>
       {label && <Text style={styles.label}>{label}</Text>}
@@ -43,7 +46,7 @@ export function TextInput({
           error && styles.inputError,
         ]}
         placeholder={placeholder}
-        placeholderTextColor={AppTheme.colors.textSecondary}
+        placeholderTextColor={colors.textSecondary}
         value={value}
         onChangeText={onChangeText}
         multiline={multiline}
@@ -55,22 +58,22 @@ export function TextInput({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesFactory = (colors: ThemeColors) => StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: AppTheme.colors.text,
+    color: colors.text,
     marginBottom: Spacing.sm,
   },
   input: {
-    backgroundColor: AppTheme.colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: AppTheme.colors.border,
+    borderColor: colors.border,
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
     fontSize: 16,
-    color: AppTheme.colors.text,
+    color: colors.text,
     minHeight: 48,
   },
   multiline: {
@@ -78,11 +81,11 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   inputError: {
-    borderColor: AppTheme.colors.error[500],
+    borderColor: colors.error[500],
   },
   errorText: {
     fontSize: 12,
-    color: AppTheme.colors.error[500],
+    color: colors.error[500],
     marginTop: Spacing.xs,
   },
 });
