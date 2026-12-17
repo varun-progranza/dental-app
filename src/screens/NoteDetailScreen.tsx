@@ -8,6 +8,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
 import { ThemeColors, useAppTheme, useStyles } from "../theme";
 import { MarkdownText } from "../components/MarkdownText";
+import { HeaderTitle } from "../components/ScreenHeader";
 import {
   ClinicalNote,
   historyCache,
@@ -78,9 +79,7 @@ export function NoteDetailScreen() {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </Pressable>
         <View style={styles.headerText}>
-          <Text style={styles.title} numberOfLines={1}>
-            {note ? `${note.template} Note` : "Note"}
-          </Text>
+          <HeaderTitle style={styles.title}>{note ? `${note.template} Note` : "Note"}</HeaderTitle>
           {note && (
             <Text style={styles.sub} numberOfLines={1}>
               {note.patient?.name ?? "No patient"} · {fmtDateTime(note.created_at)}

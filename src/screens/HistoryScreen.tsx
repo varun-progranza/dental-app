@@ -20,6 +20,7 @@ import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/d
 import * as Clipboard from "expo-clipboard";
 import { ThemeColors, useAppTheme, useStyles } from "../theme";
 import { BottomSheet, OptionSheet } from "../components/BottomSheet";
+import { ScreenHeader } from "../components/ScreenHeader";
 import {
   ClearanceRequest,
   ClinicalNote,
@@ -273,10 +274,7 @@ export function HistoryScreen() {
 
   const header = (
     <View>
-      <Text style={styles.title} accessibilityRole="header">
-        History
-      </Text>
-      <Text style={styles.subtitle}>View and manage your clinical records</Text>
+      <ScreenHeader title="History" subtitle="View and manage your clinical records" />
 
       <View style={styles.tabs}>
         {(
@@ -643,15 +641,13 @@ function AdviceRow({ req }: { req: ClearanceRequest }) {
 const stylesFactory = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    list: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32, flexGrow: 1 },
-    title: { fontSize: 28, fontWeight: "700", color: colors.text },
-    subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+    list: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 32, flexGrow: 1 },
     tabs: {
       flexDirection: "row",
       backgroundColor: isDark ? colors.surface : colors.mint[100],
       borderRadius: 12,
       padding: 4,
-      marginTop: 16,
+      marginTop: 14,
       gap: 4,
     },
     tab: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 9 },

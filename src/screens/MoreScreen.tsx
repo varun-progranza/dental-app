@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useStyles, useAppTheme, Spacing, ThemeColors } from '../theme';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../context/AuthContext';
 
@@ -43,7 +44,7 @@ export function MoreScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title}>More</Text>
+        <ScreenHeader title="More" subtitle="Tools, settings and your account" />
 
         <Pressable
           style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
@@ -98,8 +99,7 @@ const stylesFactory = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     flex: { flex: 1 },
-    scrollContent: { padding: Spacing.md, gap: Spacing.md },
-    title: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: 4 },
+    scrollContent: { padding: Spacing.md, gap: 14 },
     pressed: { opacity: 0.7 },
     profile: {
       flexDirection: 'row',

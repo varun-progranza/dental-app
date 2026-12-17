@@ -21,6 +21,7 @@ import * as ImagePicker from "expo-image-picker";
 import { ThemeColors, ThemeMode, Spacing, useAppTheme, useStyles } from "../theme";
 import { TextInput } from "../components/TextInput";
 import { Button } from "../components/Button";
+import { HeaderTitle } from "../components/ScreenHeader";
 import { useAuth } from "../context/AuthContext";
 import { authService, passwordProblem } from "../services/auth";
 import { PlanInfo, ProfileData, profileService, ToothSystem } from "../services/profile";
@@ -64,7 +65,7 @@ export function ProfileScreen() {
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </Pressable>
         <View style={styles.flex}>
-          <Text style={styles.title}>Profile Settings</Text>
+          <HeaderTitle style={styles.title}>Profile Settings</HeaderTitle>
           <Text style={styles.subtitle}>Manage your account, preferences, and subscription</Text>
         </View>
       </View>

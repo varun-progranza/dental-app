@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { pushService } from "../services/push";
 import { authService, AuthUser, SignInChallenge, SignInOutcome } from "../services/auth";
 import { setUnauthorizedHandler } from "../services/api";
 
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await pushService.unregister(); // while the session is still valid
     await authService.signOut();
     setUser(null);
   }, []);

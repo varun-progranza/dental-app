@@ -1,7 +1,8 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ThemeColors, useAppTheme, useStyles } from "../theme";
+import { NurvivoLogo } from "./NurvivoLogo";
 
 interface ScreenHeaderProps {
   title: string;
@@ -11,6 +12,33 @@ interface ScreenHeaderProps {
   /** Optional trailing element, e.g. an icon button. */
   right?: React.ReactNode;
 }
+
+/** Nurvivo Dental logo on its own line above a title (used on Home). */
+export function HeaderLogo() {
+  return (
+    <View style={logoStyles.wrap}>
+      <NurvivoLogo width={128} />
+    </View>
+  );
+}
+
+/** A screen title with the Nurvivo Dental logo on the same line, at the right. */
+export function HeaderTitle({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
+  return (
+    <View style={logoStyles.titleRow}>
+      <Text style={[style, logoStyles.titleText]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {children}
+      </Text>
+      <NurvivoLogo width={96} />
+    </View>
+  );
+}
+
+const logoStyles = StyleSheet.create({
+  wrap: { alignSelf: "flex-start", marginBottom: 10 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  titleText: { flex: 1 },
+});
 
 /** Page title used across the app: large title + muted subtitle on the page background (matches the web). */
 export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderProps) {
@@ -24,9 +52,7 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
         </Pressable>
       ) : null}
       <View style={styles.text}>
-        <Text style={[styles.title, onBack && styles.titleCompact]} accessibilityRole="header" numberOfLines={1}>
-          {title}
-        </Text>
+        <HeaderTitle style={[styles.title, onBack && styles.titleCompact]}>{title}</HeaderTitle>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
       {right}

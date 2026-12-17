@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HeaderLogo } from "../components/ScreenHeader";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -92,6 +93,7 @@ export function DashboardScreen() {
       >
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
+            <HeaderLogo />
             <Text style={styles.greeting} accessibilityRole="header">
               {greeting()}
               {name ? `, Dr. ${name}` : ""}{" "}

@@ -1,5 +1,6 @@
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
+import React, { useEffect } from "react";
+import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
+import { pushService } from "../services/push";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,6 +40,26 @@ export type MainTabParamList = {
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+export const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+/**
+ * Where a tapped notification goes. Payload `data` (agree this with the backend):
+ *   { noteId }                      → that note
+ *   { screen: "History" | "Dashboard" | "Notes" | "Profile" | "Analytics" }
+ */
+function openFromPayload(data: Record<string, unknown>, tries = 0) {
+  if (!navigationRef.isReady() || !navigationRef.getRootState()?.routeNames.includes("MainTabs")) {
+    // Cold start: wait for sign-in restore and the signed-in stack.
+    if (tries < 40) setTimeout(() => openFromPayload(data, tries + 1), 250);
+    return;
+  }
+  const noteId = typeof data.noteId === "string" ? data.noteId : undefined;
+  const screen = typeof data.screen === "string" ? data.screen : undefined;
+  if (noteId) return navigationRef.navigate("NoteDetail", { noteId });
+  if (screen === "Profile" || screen === "Analytics") return navigationRef.navigate(screen);
+  if (screen === "History" || screen === "Dashboard" || screen === "Notes")
+    return navigationRef.navigate("MainTabs", { screen } as never);
+}
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
@@ -118,11 +139,18 @@ export function AppNavigator() {
   const { isDark } = useAppTheme();
   const { user, restoring } = useAuth();
   const navigationTheme = getAppTheme(isDark);
-  if (restoring) return <SplashView />;
   // Same gate as the web ProtectedRoute: unapproved, non-admin accounts can't use the app yet.
   const approved = !!user && (user.approvalStatus === "approved" || user.isAdmin);
+
+  useEffect(() => pushService.listen(openFromPayload), []);
+  // Ask for notification permission and register the device once a usable account is signed in.
+  useEffect(() => {
+    if (approved) void pushService.register();
+  }, [approved, user?.id]);
+
+  if (restoring) return <SplashView />;
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {user && !approved ? (
           <Stack.Screen name="ApprovalPending" component={ApprovalPendingScreen} />
