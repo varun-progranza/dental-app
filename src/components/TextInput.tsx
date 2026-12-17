@@ -1,91 +1,110 @@
-import React from "react";
+import React, { forwardRef, useState } from "react";
 import {
   TextInput as RNTextInput,
+  TextInputProps as RNTextInputProps,
   View,
   Text,
   StyleSheet,
+  StyleProp,
   ViewStyle,
-  TextStyle,
-  KeyboardTypeOptions,
 } from "react-native";
-import { useAppTheme, useStyles, Spacing, BorderRadius, ThemeColors } from "../theme";
+import { useAppTheme, useStyles, Spacing, ThemeColors } from "../theme";
 
-interface TextInputProps {
+interface TextInputProps extends Omit<RNTextInputProps, "style" | "onChangeText" | "value"> {
   label?: string;
-  placeholder?: string;
   value: string;
   onChangeText: (text: string) => void;
-  multiline?: boolean;
-  numberOfLines?: number;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   error?: string;
-  keyboardType?: KeyboardTypeOptions;
+  /** Element rendered inside the field on the right (e.g. a show/hide toggle). */
+  trailing?: React.ReactNode;
 }
 
-export function TextInput({
-  label,
-  placeholder,
-  value,
-  onChangeText,
-  multiline = false,
-  numberOfLines = 1,
-  style,
-  error,
-  keyboardType,
-}: TextInputProps) {
+export const TextInput = forwardRef<RNTextInput, TextInputProps>(function TextInput(
+  { label, value, onChangeText, multiline = false, numberOfLines = 1, style, error, trailing, onFocus, onBlur, ...rest },
+  ref,
+) {
   const { colors } = useAppTheme();
   const styles = useStyles(stylesFactory);
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={style}>
-      {label && <Text style={styles.label}>{label}</Text>}
-      <RNTextInput
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <View
         style={[
-          styles.input,
+          styles.field,
           multiline && styles.multiline,
-          error && styles.inputError,
+          focused && styles.fieldFocused,
+          !!error && styles.fieldError,
         ]}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textSecondary}
-        value={value}
-        onChangeText={onChangeText}
-        multiline={multiline}
-        numberOfLines={numberOfLines}
-        keyboardType={keyboardType}
-      />
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      >
+        <RNTextInput
+          ref={ref}
+          style={[styles.input, multiline && styles.inputMultiline]}
+          placeholderTextColor={colors.muted}
+          value={value}
+          onChangeText={onChangeText}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          accessibilityLabel={rest.accessibilityLabel ?? label}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          {...rest}
+        />
+        {trailing}
+      </View>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
-}
-
-const stylesFactory = (colors: ThemeColors) => StyleSheet.create({
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.text,
-    marginBottom: Spacing.sm,
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
-    fontSize: 16,
-    color: colors.text,
-    minHeight: 48,
-  },
-  multiline: {
-    minHeight: 120,
-    textAlignVertical: "top",
-  },
-  inputError: {
-    borderColor: colors.error[500],
-  },
-  errorText: {
-    fontSize: 12,
-    color: colors.error[500],
-    marginTop: Spacing.xs,
-  },
 });
+
+const stylesFactory = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: Spacing.sm,
+    },
+    field: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: isDark ? colors.surface : colors.mint[50],
+      borderWidth: 1,
+      borderColor: isDark ? colors.border : colors.mint[200],
+      borderRadius: 12,
+      minHeight: 48,
+    },
+    fieldFocused: {
+      borderColor: colors.primary,
+    },
+    fieldError: {
+      borderColor: colors.error[500],
+    },
+    multiline: {
+      minHeight: 120,
+      alignItems: "flex-start",
+    },
+    input: {
+      flex: 1,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 16,
+      color: colors.text,
+    },
+    inputMultiline: {
+      textAlignVertical: "top",
+    },
+    errorText: {
+      fontSize: 12,
+      color: colors.error[600],
+      marginTop: Spacing.xs,
+    },
+  });

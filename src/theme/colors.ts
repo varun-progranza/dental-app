@@ -1,8 +1,9 @@
 import { Theme as NavigationTheme } from '@react-navigation/native';
 
 export const CommonColors = {
-  primary: '#14B8A6',
-  primaryHover: '#0D9488',
+  // Nurvivo brand teal (matches dental.nurvivo.ai and the HTML mockups)
+  primary: '#0E7C6B',
+  primaryHover: '#13917D',
   white: '#FFFFFF',
   transparent: 'transparent',
   
@@ -18,6 +19,12 @@ export const CommonColors = {
     700: '#0F766E',
     800: '#115E59',
     900: '#134E4A',
+  },
+  // Mint surfaces used for inputs, segmented controls and note panels
+  mint: {
+    50: '#F3FAF7',
+    100: '#E3F3EC',
+    200: '#CFE8DE',
   },
   success: {
     50: '#ECFDF5',
@@ -54,12 +61,12 @@ export const DarkColors = {
 
 export const LightColors = {
   ...CommonColors,
-  background: '#F8FAFC',
+  background: '#F6FAF8',
   surface: '#FFFFFF',
-  text: '#0F172A',
-  textSecondary: '#475569',
-  muted: '#94A3B8',
-  border: '#E2E8F0',
+  text: '#10201B',
+  textSecondary: '#4A5C56',
+  muted: '#8A9A94',
+  border: '#E5ECE9',
   card: '#FFFFFF',
   primaryLight: CommonColors.primaryScale[100],
   notification: CommonColors.error[500],

@@ -1,13 +1,14 @@
 import React from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
   Text,
-  StyleSheet,
+  View,
   ViewStyle,
   TextStyle,
   ActivityIndicator,
+  StyleProp,
 } from 'react-native';
-import { useAppTheme, Spacing, BorderRadius } from '../theme';
+import { useAppTheme, Spacing } from '../theme';
 
 interface ButtonProps {
   title: string;
@@ -15,8 +16,11 @@ interface ButtonProps {
   variant?: 'primary' | 'secondary' | 'outline';
   disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  /** Optional element shown before the title (e.g. an icon). */
+  icon?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  accessibilityLabel?: string;
 }
 
 export function Button({
@@ -25,89 +29,61 @@ export function Button({
   variant = 'primary',
   disabled = false,
   loading = false,
+  icon,
   style,
   textStyle,
+  accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useAppTheme();
+  const inactive = disabled || loading;
 
-  const getButtonStyle = (): ViewStyle => {
-    const baseStyle: ViewStyle = {
-      paddingVertical: Spacing.md,
-      paddingHorizontal: Spacing.lg,
-      borderRadius: BorderRadius.md,
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 48,
-    };
-
-    if (variant === 'primary') {
-      return {
-        ...baseStyle,
-        backgroundColor: disabled
-          ? colors.muted
-          : colors.primary,
-      };
-    } else if (variant === 'secondary') {
-      return {
-        ...baseStyle,
-        backgroundColor: disabled
-          ? colors.surface
-          : colors.border,
-      };
-    } else {
-      return {
-        ...baseStyle,
-        backgroundColor: 'transparent',
-        borderWidth: 1,
-        borderColor: disabled
-          ? colors.muted
-          : colors.primary,
-      };
-    }
+  const container: ViewStyle = {
+    minHeight: 48,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: Spacing.sm,
   };
+  const label: TextStyle = { fontSize: 15, fontWeight: '600' };
 
-  const getTextStyle = (): TextStyle => {
-    const baseStyle: TextStyle = {
-      fontSize: 16,
-      fontWeight: '600',
-    };
-
-    if (variant === 'primary') {
-      return {
-        ...baseStyle,
-        color: colors.text,
-      };
-    } else if (variant === 'secondary') {
-      return {
-        ...baseStyle,
-        color: disabled
-          ? colors.muted
-          : colors.text,
-      };
-    } else {
-      return {
-        ...baseStyle,
-        color: disabled
-          ? colors.muted
-          : colors.primary,
-      };
-    }
-  };
+  if (variant === 'primary') {
+    container.backgroundColor = colors.primary;
+    label.color = colors.white;
+  } else if (variant === 'secondary') {
+    container.backgroundColor = colors.surface;
+    container.borderWidth = 1;
+    container.borderColor = colors.border;
+    label.color = colors.text;
+  } else {
+    container.backgroundColor = 'transparent';
+    container.borderWidth = 1;
+    container.borderColor = colors.primary;
+    label.color = colors.primary;
+  }
 
   return (
-    <TouchableOpacity
-      style={[getButtonStyle(), style]}
+    <Pressable
       onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={0.7}
+      disabled={inactive}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      style={({ pressed }) => [
+        container,
+        { opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        style,
+      ]}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === 'primary' ? colors.text : colors.primary}
-        />
+        <ActivityIndicator color={label.color as string} />
       ) : (
-        <Text style={[getTextStyle(), textStyle]}>{title}</Text>
+        <>
+          {icon ? <View>{icon}</View> : null}
+          <Text style={[label, textStyle]}>{title}</Text>
+        </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAppTheme, useAppTheme } from "../theme";
 import { TabBarIcon } from "../components/TabBarIcon";
 import { DashboardScreen } from "../screens/DashboardScreen";
@@ -10,17 +11,30 @@ import { HistoryScreen } from "../screens/HistoryScreen";
 import { AnalyticsScreen } from "../screens/AnalyticsScreen";
 import { PrescriptionScreen } from "../screens/PrescriptionScreen";
 import { MoreScreen } from "../screens/MoreScreen";
+import { AuthScreen } from "../screens/auth/AuthScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
+import { NoteDetailScreen } from "../screens/NoteDetailScreen";
+import TreatmentPlanningScreen from "../screens/TreatmentPlanningScreen";
+import { ApprovalPendingScreen } from "../screens/auth/ApprovalPendingScreen";
+import { SplashView } from "../screens/auth/SplashView";
+import { useAuth } from "../context/AuthContext";
 
 export type RootStackParamList = {
+  Auth: undefined;
   MainTabs: undefined;
+  Profile: undefined;
   Analytics: undefined;
   Prescription: undefined;
+  NoteDetail: { noteId: string };
+  TreatmentPlanning: undefined;
+  ApprovalPending: undefined;
 };
 
 export type MainTabParamList = {
   Dashboard: undefined;
   Notes: undefined;
-  History: undefined;
+  /** `patientName` pre-filters the list (Dashboard → Recent Patients). */
+  History: { patientName?: string; nonce?: number } | undefined;
   More: undefined;
 };
 
@@ -29,6 +43,9 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  // Keep the tabs clear of the home indicator / gesture bar and rounded corners.
+  const bottomPad = Math.max(insets.bottom, 10);
   return (
     <Tab.Navigator
       screenOptions={{
@@ -41,9 +58,14 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopColor: colors.border,
-          height: 60,
-          paddingBottom: 10,
+          height: 56 + bottomPad,
+          paddingBottom: bottomPad,
           paddingTop: 8,
+          paddingLeft: Math.max(insets.left, 8),
+          paddingRight: Math.max(insets.right, 8),
+        },
+        tabBarItemStyle: {
+          paddingVertical: 2,
         },
       }}
     >
@@ -94,13 +116,29 @@ function MainTabs() {
 
 export function AppNavigator() {
   const { isDark } = useAppTheme();
+  const { user, restoring } = useAuth();
   const navigationTheme = getAppTheme(isDark);
+  if (restoring) return <SplashView />;
+  // Same gate as the web ProtectedRoute: unapproved, non-admin accounts can't use the app yet.
+  const approved = !!user && (user.approvalStatus === "approved" || user.isAdmin);
   return (
     <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="MainTabs" component={MainTabs} />
-        <Stack.Screen name="Analytics" component={AnalyticsScreen} />
-        <Stack.Screen name="Prescription" component={PrescriptionScreen} />
+        {user && !approved ? (
+          <Stack.Screen name="ApprovalPending" component={ApprovalPendingScreen} />
+        ) : user ? (
+          <>
+            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Analytics" component={AnalyticsScreen} />
+            <Stack.Screen name="Prescription" component={PrescriptionScreen} />
+            <Stack.Screen name="NoteDetail" component={NoteDetailScreen} />
+            <Stack.Screen name="TreatmentPlanning" component={TreatmentPlanningScreen} />
+          </>
+        ) : (
+          // Signed out: only the auth screen exists, so back gestures can't reach the app.
+          <Stack.Screen name="Auth" component={AuthScreen} />
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
