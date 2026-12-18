@@ -11,14 +11,14 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.dentalapp.app"
+      "bundleIdentifier": "com.progranza.nurvivodental"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.dentalapp.app",
+      "package": "com.progranza.nurvivodental",
       "versionCode": 1
     },
     "web": {
@@ -58,6 +58,12 @@
           "defaultChannel": "default"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0c90dea0-a7f7-46f2-862f-bb8dc634e72f"
+      }
+    },
+    "owner": "varunprogranzas-team"
   }
 }

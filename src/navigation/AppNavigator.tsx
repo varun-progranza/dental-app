@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Alert } from "react-native";
 import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
 import { pushService } from "../services/push";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -43,18 +44,37 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 /**
- * Where a tapped notification goes. Payload `data` (agree this with the backend):
- *   { noteId }                      → that note
- *   { screen: "History" | "Dashboard" | "Notes" | "Profile" | "Analytics" }
+ * Where a tapped notification goes (docs/Nurvivo-Mobile-Push-Notifications.md):
+ *   { type: "note_ready", noteId }   → that draft, to review and save
+ *   { type: "visit_failed", jobId }  → Notes, with a message
+ *   { noteId } / { screen }          → older test payloads
+ * A tap can arrive while signed out (inactivity sign-out keeps the push token), so it waits
+ * here until the signed-in stack exists, i.e. until after login.
  */
-function openFromPayload(data: Record<string, unknown>, tries = 0) {
-  if (!navigationRef.isReady() || !navigationRef.getRootState()?.routeNames.includes("MainTabs")) {
-    // Cold start: wait for sign-in restore and the signed-in stack.
-    if (tries < 40) setTimeout(() => openFromPayload(data, tries + 1), 250);
-    return;
-  }
+let pendingTap: Record<string, unknown> | null = null;
+
+function openFromPayload(data: Record<string, unknown>) {
+  if (data.type === "signed_out") return; // our own local notification
+  pendingTap = data;
+  openPendingTap();
+}
+
+function openPendingTap() {
+  if (!pendingTap || !navigationRef.isReady()) return;
+  if (!navigationRef.getRootState()?.routeNames.includes("MainTabs")) return; // signed out: after login
+  const data = pendingTap;
+  pendingTap = null;
   const noteId = typeof data.noteId === "string" ? data.noteId : undefined;
   const screen = typeof data.screen === "string" ? data.screen : undefined;
+  if (data.type === "visit_failed") {
+    navigationRef.navigate("MainTabs", { screen: "Notes" } as never);
+    // Fixed text, no patient information.
+    Alert.alert(
+      "Recording not processed",
+      "A visit recording couldn't be processed. Please record the visit again, or type the note instead.",
+    );
+    return;
+  }
   if (noteId) return navigationRef.navigate("NoteDetail", { noteId });
   if (screen === "Profile" || screen === "Analytics") return navigationRef.navigate(screen);
   if (screen === "History" || screen === "Dashboard" || screen === "Notes")
@@ -143,14 +163,23 @@ export function AppNavigator() {
   const approved = !!user && (user.approvalStatus === "approved" || user.isAdmin);
 
   useEffect(() => pushService.listen(openFromPayload), []);
-  // Ask for notification permission and register the device once a usable account is signed in.
+  // Ask for notification permission and register the device once a usable account is signed in,
+  // and again whenever the token changes.
   useEffect(() => {
-    if (approved) void pushService.register();
+    if (!approved) return;
+    void pushService.register();
+    return pushService.watchTokenChanges();
   }, [approved, user?.id]);
 
   if (restoring) return <SplashView />;
   return (
-    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navigationTheme}
+      onReady={openPendingTap}
+      // Signing in swaps the stack, which lands here: open a notification tapped while signed out.
+      onStateChange={openPendingTap}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {user && !approved ? (
           <Stack.Screen name="ApprovalPending" component={ApprovalPendingScreen} />

@@ -3,7 +3,11 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { ToothChart } from "../components/ToothChart";
-import { extractToothFindings } from "../clinical/formatClinicalJson";
+import { extractToothFindings, formatClinicalJsonToNote } from "../clinical/formatClinicalJson";
+import type { Template, ToothSystem } from "../clinical/types";
+import { Button } from "../components/Button";
+import { isNoteLimitError } from "../services/api";
+import { notesService, NoteTemplate } from "../services/notes";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
 import { ThemeColors, useAppTheme, useStyles } from "../theme";
@@ -35,7 +39,30 @@ export function NoteDetailScreen() {
   const [plan, setPlan] = useState<TreatmentPlan | undefined>(historyCache.plansByNote.get(noteId));
   const [error, setError] = useState("");
   const [section, setSection] = useState<Section>("note");
+  const [toothSystem, setToothSystem] = useState<ToothSystem | null>(null);
+  const [saving, setSaving] = useState(false);
   const findings = useMemo(() => extractToothFindings(note?.clinical_json ?? null), [note]);
+
+  // Background-visit drafts arrive with clinical_json only (formatted_note empty): build the text
+  // on the phone, exactly as after process-transcription. That needs the user's tooth numbering.
+  const needsFormatting = !!note && !note.formatted_note && !!note.clinical_json;
+  useEffect(() => {
+    if (!needsFormatting || toothSystem) return;
+    notesService
+      .loadPreferences()
+      .then((p) => setToothSystem(p.toothSystem))
+      .catch(() => setToothSystem("FDI"));
+  }, [needsFormatting, toothSystem]);
+  const noteText = useMemo(() => {
+    if (!note) return "";
+    if (note.formatted_note) return note.formatted_note;
+    if (!note.clinical_json || !toothSystem) return "";
+    try {
+      return formatClinicalJsonToNote(note.clinical_json, note.template as Template, toothSystem);
+    } catch {
+      return "";
+    }
+  }, [note, toothSystem]);
 
   useEffect(() => {
     if (note) return;
@@ -67,9 +94,39 @@ export function NoteDetailScreen() {
 
   const copy = async () => {
     if (!note) return;
-    await Clipboard.setStringAsync(note.formatted_note || note.transcription);
+    await Clipboard.setStringAsync(noteText || note.transcription);
     void logPhiAccess("export", "clinical_note", [note.id]);
     Alert.alert("Copied", "The note was copied to the clipboard.");
+  };
+
+  /** Review done: save-clinical-note with draft_id (counts toward the monthly note quota). */
+  const saveDraft = async () => {
+    if (!note || !noteText) return;
+    setSaving(true);
+    try {
+      const id = await notesService.saveNote(
+        {
+          transcription: note.transcription,
+          formattedNote: noteText,
+          template: note.template as NoteTemplate,
+          clinicalJson: note.clinical_json ?? null,
+          patientId: note.patient?.id ?? note.patient_id ?? null,
+        },
+        null,
+        note.id,
+      );
+      const saved: ClinicalNote = { ...note, id, status: "final", formatted_note: noteText };
+      historyCache.notes.set(id, saved);
+      setNote(saved);
+      Alert.alert("Note saved", "The note was saved.");
+    } catch (e: any) {
+      Alert.alert(
+        "Couldn't save",
+        isNoteLimitError(e) ? "You've reached your monthly note limit." : e?.message ?? "The note couldn't be saved.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -129,6 +186,9 @@ export function NoteDetailScreen() {
                 <Text style={styles.draftText}>Draft: this note hasn't been finalized yet.</Text>
               </View>
             )}
+            {note.status === "draft" && !!noteText && (
+              <Button title="Save note" onPress={saveDraft} loading={saving} />
+            )}
 
             {section === "note" && (
               <>
@@ -165,8 +225,10 @@ export function NoteDetailScreen() {
                     <Ionicons name="sparkles" size={16} color={colors.primary} />
                     <Text style={styles.cardTitle}>Nurvivo AI Note</Text>
                   </View>
-                  {note.formatted_note ? (
-                    <MarkdownText text={note.formatted_note} />
+                  {noteText ? (
+                    <MarkdownText text={noteText} />
+                  ) : needsFormatting && !toothSystem ? (
+                    <ActivityIndicator color={colors.primary} />
                   ) : (
                     <Text style={styles.empty}>No formatted note yet. See the Dictation tab for the raw text.</Text>
                   )}

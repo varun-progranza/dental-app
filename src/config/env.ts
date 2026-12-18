@@ -9,10 +9,4 @@ export const ENV = {
   awsRegion: process.env.EXPO_PUBLIC_AWS_REGION ?? "ca-central-1",
   cognitoClientId: process.env.EXPO_PUBLIC_COGNITO_CLIENT_ID ?? "l0k3tdnfikhr1kh7cf36fggn0",
   webAppUrl: "https://dental.nurvivo.ai",
-  /**
-   * Push device registration routes (POST {token, platform, device_name} / {token}). Empty until the
-   * backend adds them; until then the app still gets a token but doesn't send it.
-   */
-  pushRegisterRoute: process.env.EXPO_PUBLIC_PUSH_REGISTER_ROUTE ?? "",
-  pushUnregisterRoute: process.env.EXPO_PUBLIC_PUSH_UNREGISTER_ROUTE ?? "",
 };
